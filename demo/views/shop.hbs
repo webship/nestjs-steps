@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{title}}</title>
+    <!-- No favicon: a browser that found none would ask for /favicon.ico and log the 404 as an error. -->
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main>
+      <h1>{{title}}</h1>
+      <ul aria-label="Products">
+        {{#each products}}
+          <li>{{name}}: {{price}}</li>
+        {{/each}}
+      </ul>
+    </main>
+  </body>
+</html>
