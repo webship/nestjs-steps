@@ -12,9 +12,12 @@
 #   bash .github/scripts/build-demo.sh 12|11
 set -euo pipefail
 LINE="${1:-12}"
+# NEW_FLAGS: asked nothing, the command-line tool of 12 sets up an observability package (@nestjs/observe) and the
+# framework's agent skills (CLAUDE.md and the skills of three coding agents); the demo runs neither, so they are left
+# out, as the Workspace's NestJS plugin leaves them out. The tool of 11 adds neither, and has no such flags.
 case "${LINE}" in
-  12) PORT=8580 ; FASTIFY_PORT=8590 ;;
-  11) PORT=8581 ; FASTIFY_PORT=8591 ;;
+  12) PORT=8580 ; FASTIFY_PORT=8590 ; NEW_FLAGS=' --no-observe --skip-skills' ;;
+  11) PORT=8581 ; FASTIFY_PORT=8591 ; NEW_FLAGS='' ;;
   *) echo "No line ${LINE}: the demo has 12 and 11." ; exit 1 ;;
 esac
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -39,7 +42,7 @@ rm -rf "${WORK:?}/${LINE:?}"
 mkdir -p "${WORK}/${LINE}" "${WORK}/.npm-cache"
 
 echo "NestJS ${LINE}: the skeleton of the command-line tool, @nestjs/cli ${CLI} (nest new)."
-in_node "${LINE}" "npx --yes @nestjs/cli@${CLI} new app --package-manager npm --skip-git > nest-new.log 2>&1" \
+in_node "${LINE}" "npx --yes @nestjs/cli@${CLI} new app --package-manager npm --skip-git${NEW_FLAGS} > nest-new.log 2>&1" \
   || { tail -20 "${WORK}/${LINE}/nest-new.log" ; echo "nest new failed." ; exit 1 ; }
 echo "The demo's packages: ${PACKAGES}."
 in_node "${LINE}/app" "npm install --save-exact ${PACKAGES} > ../npm-install.log 2>&1" \

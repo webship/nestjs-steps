@@ -63,6 +63,12 @@ With the [Webship Workspace](https://github.com/webship/workspace) and its NestJ
 (`@webship.co/workspace-nestjs`), a NestJS app is a command away, made from the framework's own command-line tool or
 taken from a repository, with this pack in its testing setup.
 
+The Workspace also suggests this pack from a site's front page, and finds NestJS by the one thing a NestJS front page
+carries of the framework's own: when no route serves `/` (an API under a global prefix, or one with no page of its
+own), Nest's own 404 in JSON, `{"message":"Cannot GET /","error":"Not Found","statusCode":404}`. An app whose front
+page is a page of its own is not suggested, and gets the pack by name; the plugin's testing setup adds it for an app
+of its builder.
+
 ## Quick start
 
 ```gherkin
@@ -89,7 +95,8 @@ Feature: The shop's products
 ## From nothing to a green run
 
 The demo is made from nothing at each run, for one line of NestJS, in Node.js 24's official image (by its digest).
-The framework's own command-line tool makes its skeleton (`nest new`). This pack's `demo/` goes over it: a shop's
+The framework's own command-line tool makes its skeleton (`nest new`; on 12 with `--no-observe --skip-skills`, see
+Findings). This pack's `demo/` goes over it: a shop's
 products in memory, two accounts, the ValidationPipe, a guard and roles, Swagger, Terminus, and a page drawn on the
 server. The packages in `demo/packages.json` are added at their exact versions, and `nest build` compiles it. It then
 runs as the docs' own Dockerfile runs an app, `node dist/main` as the container's first process. The whole demo runs on
@@ -279,6 +286,11 @@ From the reading, the measurements and the runs on both lines:
     after start; 70–93 MiB (12) and 52 MiB (11) at start, 105 and 63 MiB after 300 requests.
 11. **A page with no favicon** makes the browser ask for `/favicon.ico` and log the 404 as an error: the demo's page
     says it has none (`<link rel="icon" href="data:,">`).
+12. **The command-line tool of 12, asked nothing, adds two things the demo does not run:** an observability package
+    (`@nestjs/observe`, which sends nothing until it is linked) and the framework's agent skills (`CLAUDE.md`, and the
+    skills of three coding agents once the packages are installed). The demo leaves both out (`--no-observe
+    --skip-skills`), as the Workspace's NestJS plugin does; `AGENTS.md`, the skeleton's own pointer to the docs, stays.
+    The tool of 11 adds neither, and has no such flags.
 
 ## NestJS's own samples and this pack
 
