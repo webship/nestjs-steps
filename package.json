@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/nestjs-steps",
-  "version": "2.0.1",
+  "version": "2.0.0",
   "description": "Cucumber step definitions for NestJS backends, a plugin for webship-js (Playwright and Cucumber): steps that sign in through the backend's own sign-in address, read its answers as Nest writes them (the ValidationPipe's refusals field by field, its guards, a missing route), its health (Terminus), its OpenAPI document and its docs (Swagger UI), waiting on the backend's own answers, never on a fixed time.",
   "main": "tests/step-definitions/nestjs-support.js",
   "files": [
