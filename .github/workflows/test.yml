@@ -1,0 +1,163 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - 2.0.x
+  pull_request:
+    branches:
+      - 2.0.x
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The runs of a pull request share a group, so a newer push cancels the run
+# it supersedes. Every other run (a push to 2.0.x, a run started by hand)
+# gets a group of its own: it is never queued behind another run, and never
+# cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  demo:
+    # Two lines of NestJS, each made from nothing at the run in Node.js 24's official image (by its digest): the
+    # skeleton of the framework's command-line tool, this pack's demo/ over it, the packages of demo/packages.json:
+    #   12   NestJS 12, the latest;
+    #   11   NestJS 11, the last of 11.
+    # Each runs on Express (the whole demo) and on Fastify (its API). Three lanes on each line: Express, Fastify, and
+    # Express without JavaScript; in each, the suite twice and the assertions that must fail.
+    name: nestjs-steps on NestJS ${{ matrix.line }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        line: ['12', '11']
+    env:
+      HEADLESS: 'true'
+      FORCE_COLOR: '1'
+      LINE: ${{ matrix.line }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the JSDoc examples and feature steps against the step regexes
+        run: npm run test:examples
+
+      - name: Check that a feature named on the command line runs alone
+        run: npm run test:paths
+
+      - name: Run cucumber-js dry-run (ambiguity / undefined step check)
+        run: npx cucumber-js --dry-run
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      # The demo's two accounts get passwords made for this run only, masked in the log and never written to a file.
+      - name: Passwords for the demo's accounts
+        run: |
+          for name in NESTJS_ADMIN_PASSWORD NESTJS_EDITOR_PASSWORD; do
+            password="$(openssl rand -hex 16)"
+            echo "::add-mask::${password}"
+            echo "${name}=${password}" >> "$GITHUB_ENV"
+          done
+
+      - name: Build the demo
+        run: bash .github/scripts/build-demo.sh "${LINE}"
+
+      - name: Run the test suite on Express
+        env:
+          PLATFORM: express
+          REPORT_NAME: cucumber_report-${{ matrix.line }}-express
+          WEBSHIP_REPORT_NAME: nestjs-steps, NestJS ${{ matrix.line }} on Express
+        run: npx cucumber-js
+
+      - name: Run it again (it leaves the demo as it found it)
+        env:
+          PLATFORM: express
+          REPORT_NAME: cucumber_report-${{ matrix.line }}-express-again
+          WEBSHIP_REPORT_NAME: nestjs-steps, NestJS ${{ matrix.line }} on Express, again
+        run: npx cucumber-js
+
+      - name: Run the assertions that must fail on Express
+        env:
+          PLATFORM: express
+        run: npm run test:must-fail
+
+      - name: Run the test suite on Fastify
+        env:
+          PLATFORM: fastify
+          REPORT_NAME: cucumber_report-${{ matrix.line }}-fastify
+          WEBSHIP_REPORT_NAME: nestjs-steps, NestJS ${{ matrix.line }} on Fastify
+        run: npx cucumber-js
+
+      - name: Run it again on Fastify
+        env:
+          PLATFORM: fastify
+          REPORT_NAME: cucumber_report-${{ matrix.line }}-fastify-again
+          WEBSHIP_REPORT_NAME: nestjs-steps, NestJS ${{ matrix.line }} on Fastify, again
+        run: npx cucumber-js
+
+      - name: Run the assertions that must fail on Fastify
+        env:
+          PLATFORM: fastify
+        run: npm run test:must-fail
+
+      - name: Run the test suite without JavaScript
+        env:
+          PLATFORM: express
+          JAVASCRIPT: 'off'
+          REPORT_NAME: cucumber_report-${{ matrix.line }}-no-javascript
+          WEBSHIP_REPORT_NAME: nestjs-steps, NestJS ${{ matrix.line }} without JavaScript
+        run: npx cucumber-js
+
+      - name: Run it again without JavaScript
+        env:
+          PLATFORM: express
+          JAVASCRIPT: 'off'
+          REPORT_NAME: cucumber_report-${{ matrix.line }}-no-javascript-again
+          WEBSHIP_REPORT_NAME: nestjs-steps, NestJS ${{ matrix.line }} without JavaScript, again
+        run: npx cucumber-js
+
+      - name: Run the assertions that must fail without JavaScript
+        env:
+          PLATFORM: express
+          JAVASCRIPT: 'off'
+        run: npm run test:must-fail
+
+      - name: The demo's logs
+        if: failure()
+        run: |
+          docker logs --tail 100 "nestjs-steps-${LINE}" || true
+          docker logs --tail 100 "nestjs-steps-${LINE}-fastify" || true
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-report-${{ matrix.line }}
+          path: tests/reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload failure screenshots and videos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-screenshots-${{ matrix.line }}
+          path: |
+            screenshots/
+            videos/
+          retention-days: 14
+          if-no-files-found: ignore

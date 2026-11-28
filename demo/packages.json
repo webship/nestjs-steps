@@ -1,0 +1,32 @@
+{
+  "about": "The demo's two lines of NestJS: the command-line tool that makes the skeleton (nest new), and the packages the demo adds to it, at exact versions. .github/scripts/build-demo.sh reads this file, and so can a tool that builds the demo elsewhere (the Webship Workspace's NestJS plugin).",
+  "node": "24",
+  "lines": {
+    "12": {
+      "about": "NestJS 12.6.3, the latest (12.0 came out on 2026-08-27).",
+      "cli": "12.0.15",
+      "packages": {
+        "@nestjs/platform-fastify": "12.6.3",
+        "@nestjs/swagger": "12.1.3",
+        "@nestjs/jwt": "12.0.5",
+        "@nestjs/terminus": "12.2.0",
+        "class-validator": "0.15.1",
+        "class-transformer": "0.5.1",
+        "hbs": "4.2.0"
+      }
+    },
+    "11": {
+      "about": "NestJS 11.2.12, the last of 11 (patched on 2026-11-25).",
+      "cli": "11.0.24",
+      "packages": {
+        "@nestjs/platform-fastify": "11.2.12",
+        "@nestjs/swagger": "11.4.8",
+        "@nestjs/jwt": "11.0.2",
+        "@nestjs/terminus": "11.1.1",
+        "class-validator": "0.15.1",
+        "class-transformer": "0.5.1",
+        "hbs": "4.2.0"
+      }
+    }
+  }
+}
