@@ -312,6 +312,10 @@ Express without JavaScript. Each lane runs the suite twice and then the must-fai
 pick the lane locally, and `tests/check-must-fail.js` runs the must-fail scenarios of the lane, tagged `@line-12`,
 `@line-11`, `@express` or `@fastify` where they are one lane's own.
 
+## Sponsor
+
+Webship-js, its step packs, Webship Workspace and its plugins are free and open source. If they help your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps them working with every new release of the platforms they test.
+
 ## License
 
 MIT
