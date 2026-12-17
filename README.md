@@ -1,5 +1,9 @@
 # nestjs-steps
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/nestjs-steps) · [GitHub](https://github.com/webship/nestjs-steps) · [Issues](https://github.com/webship/nestjs-steps/issues) · [Releases](https://github.com/webship/nestjs-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/nestjs-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 <p align="center"><img src="https://raw.githubusercontent.com/webship/nestjs-steps/2.0.x/assets/logo.svg" alt="NestJS logo" width="96"></p>
 
 Cucumber step definitions for NestJS backends, for [webship-js](https://webship.co/docs/webship-js/2.0.x), a BDD
@@ -35,7 +39,7 @@ No step phrase names the framework: a scenario reads `Given I am signed in to th
 ## Install
 
 ```bash
-npm install --save-dev @webship-js/nestjs-steps
+npm install --save-dev webship-js @webship-js/nestjs-steps
 ```
 
 List its step definitions in `cucumber.js`, after webship-js's own, and name the accounts in its world parameters,
@@ -235,6 +239,17 @@ checks the refusal itself, and the must-fail ones show that a refusal where an a
 - `Then the backend's docs should show the answer <status>` (`saying "<text>"`): the number of the code cell, which
   says `Undocumented` beside a status the document leaves out.
 - `When I save the "<property>" of the backend's docs' answer as placeholder "{{name}}"`: to remove what a try-out made.
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of NestJS (the build makes them with its own tools).
+
+| User | Role in NestJS | What they can do |
+| --- | --- | --- |
+| `admin` | admin (demo) | Removes products |
+| `editor` | editor (demo) | Adds products |
+
+Roles as NestJS documents them: https://docs.nestjs.com/security/authorization
 
 ## The accounts
 
